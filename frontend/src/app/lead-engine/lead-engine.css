@@ -1,0 +1,134 @@
+.lead-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(640px, 74vh);
+  container-type: inline-size;
+}
+
+.lead-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.lead-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+}
+
+.lead-table th:has(> button) {
+  padding: 0;
+}
+
+.lead-sort-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding-inline: 1rem;
+  padding-block: 0.75rem;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.lead-sort-button:focus-visible {
+  outline: 2px solid rgb(96 165 250);
+  outline-offset: -2px;
+}
+
+.lead-sort-icon {
+  opacity: 0.35;
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+
+.lead-table th[aria-sort] .lead-sort-icon {
+  opacity: 1;
+  color: rgb(96 165 250);
+}
+
+.lead-table th[aria-sort="descending"] .lead-sort-icon {
+  transform: rotate(180deg);
+}
+
+@container (width < 760px) {
+  .lead-table-wrapper {
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  .lead-table,
+  .lead-table thead,
+  .lead-table tbody,
+  .lead-table tr,
+  .lead-table th,
+  .lead-table td {
+    display: block;
+  }
+
+  .lead-table thead {
+    display: none;
+  }
+
+  .lead-table tbody {
+    display: grid;
+    gap: 0.875rem;
+    padding: 0.75rem;
+  }
+
+  .lead-table tbody tr {
+    border: 1px solid rgb(30 41 59);
+    border-radius: 0.875rem;
+    background-color: rgb(15 23 42 / 0.85);
+    padding: 0.75rem;
+  }
+
+  .lead-table tbody th,
+  .lead-table tbody td {
+    border: 0;
+    padding-inline: 0.25rem;
+    padding-block: 0.45rem;
+  }
+
+  .lead-table tbody td[data-label] {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 1px solid rgb(30 41 59 / 0.7);
+    text-align: end;
+  }
+
+  .lead-table tbody td[data-label] > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .lead-table tbody td[data-label] .flex-wrap {
+    justify-content: flex-end;
+  }
+
+  .lead-table tbody td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: rgb(148 163 184);
+    text-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lead-sort-icon {
+    transition: none;
+  }
+}
