@@ -5,30 +5,25 @@ import prisma from "../database/db.js";
 
 const router = Router();
 
-// ──────────────────────────────────────────────
 // Health check – just proves the server is alive
 // GET /api/health
-// ──────────────────────────────────────────────
 router.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-// ──────────────────────────────────────────────
 // Zod schema – describes what valid input looks like
 //   • name  : at least 1 character
 //   • email : must look like an email
 //   • password : at least 8 characters
-// ──────────────────────────────────────────────
 const registerSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Invalid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
-// ──────────────────────────────────────────────
 // Register endpoint
 // POST /api/auth/register
-// ──────────────────────────────────────────────
+
 router.post("/auth/register", async (req, res) => {
   // 1. Validate input ───────────────────────────
   const result = registerSchema.safeParse(req.body);

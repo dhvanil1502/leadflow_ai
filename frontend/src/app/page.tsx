@@ -94,8 +94,7 @@ return (
           <div className="mb-2 flex items-center justify-between">
             <label
               htmlFor="password"
-              className="block text-sm font-medium text-slate-200"
-            >
+              className="block text-sm font-medium text-slate-200">
               Password
             </label>
 
