@@ -1,8 +1,9 @@
 // No test here contacts Tavily or uses a real key.
 // The HTTP tests run the real SDK against a local stand-in server.
-import { after, before, describe, it } from "node:test";
+import { after, before, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
+import axios from "axios"; // the HTTP library inside the Tavily SDK
 import { searchWeb } from "../src/integrations/tavily.js";
 
 const FAKE_KEY = "tvly-fake-test-key";
@@ -163,11 +164,54 @@ describe("real SDK against a local server", () => {
     assert.equal(error.cause, undefined);
   });
 
+  it("trims the key before sending it, and still redacts it", async () => {
+    const reply401 = { status: 401, body: { detail: { error: `bad key ${FAKE_KEY}` } } };
+    const error = await call(reply401, { apiKey: `  ${FAKE_KEY} \t` }).catch((e) => e);
+    assert.equal(received[0].auth, `Bearer ${FAKE_KEY}`);
+    assert.equal(error.code, "INVALID_API_KEY");
+    assert.ok(!error.message.includes(FAKE_KEY));
+  });
+
   it("times out when the server does not respond", async () => {
     await rejectsWith(call("hang", { timeoutSeconds: 0.2 }), "TIMEOUT");
   });
 
   it("reports an unreachable server as NETWORK", async () => {
     await rejectsWith(searchWeb("q", { apiKey: FAKE_KEY, apiBaseURL: "http://127.0.0.1:1" }), "NETWORK");
+  });
+});
+
+describe("null options", () => {
+  // With no options the real Tavily address is used, so HTTP is intercepted.
+  // The dead local proxy is a second barrier against any live request.
+  const names = ["TAVILY_API_KEY", "TAVILY_HTTP_PROXY", "TAVILY_HTTPS_PROXY"];
+  let saved;
+  let request;
+
+  before(() => {
+    saved = names.map((name) => [name, process.env[name]]);
+    process.env.TAVILY_API_KEY = `  ${FAKE_KEY}  `;
+    process.env.TAVILY_HTTP_PROXY = "http://127.0.0.1:1";
+    process.env.TAVILY_HTTPS_PROXY = "http://127.0.0.1:1";
+    request = mock.method(axios, "request", async () => ({ data: okBody }));
+  });
+
+  after(() => {
+    request.mock.restore();
+    for (const [name, value] of saved) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
+
+  it("uses the defaults and the key from the environment", async () => {
+    const out = await searchWeb("q", null);
+    assert.equal(out.results.length, 1);
+    assert.equal(request.mock.callCount(), 1);
+    const sent = request.mock.calls[0].arguments[0];
+    assert.equal(sent.headers.Authorization, `Bearer ${FAKE_KEY}`);
+    assert.equal(sent.data.max_results, 10);
+    assert.equal(sent.data.search_depth, "basic");
+    assert.equal(sent.timeout, 15_000);
   });
 });

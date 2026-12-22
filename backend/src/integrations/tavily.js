@@ -29,15 +29,16 @@ export class TavilySearchError extends Error {
  * @param {object} [options.client]          override, used by tests
  * @returns {Promise<{query: string, results: Array<{title: string, url: string, snippet: string, score: number}>, creditsUsed: number|null}>}
  */
-export async function searchWeb(query, options = {}) {
+export async function searchWeb(query, options) {
   const {
     maxResults = DEFAULT_MAX_RESULTS,
     timeoutSeconds = DEFAULT_TIMEOUT_SECONDS,
     country,
-    apiKey = process.env.TAVILY_API_KEY,
+    apiKey: rawApiKey = process.env.TAVILY_API_KEY,
     apiBaseURL,
     client,
-  } = options;
+  } = options ?? {}; // a default parameter would not cover null
+  const apiKey = rawApiKey?.trim();
 
   // Validate before spending a request
   const cleanQuery = typeof query === "string" ? query.trim() : "";
@@ -51,7 +52,7 @@ export async function searchWeb(query, options = {}) {
     throw new TavilySearchError("INVALID_INPUT", "timeoutSeconds must be a positive number");
   }
   // Without a key the SDK silently switches to "keyless" mode, so fail here instead
-  if (!client && !apiKey?.trim()) {
+  if (!client && !apiKey) {
     throw new TavilySearchError("MISSING_API_KEY", "TAVILY_API_KEY is not set");
   }
 
