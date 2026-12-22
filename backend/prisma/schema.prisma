@@ -19,4 +19,147 @@ email        String   @unique
 passwordHash String
 createdAt    DateTime @default(now())
 updatedAt    DateTime @updatedAt
+leads        Lead[]
+searchJobs   SearchJob[]
+}
+
+// ── Lead Engine ────────────────────────────────
+
+enum VerificationStatus {
+  unverified
+  risky
+  verified
+}
+
+enum LeadStatus {
+  new
+  saved
+  contacted
+  archived
+}
+
+enum JobStatus {
+  queued
+  running
+  completed
+  failed
+  cancelled
+}
+
+// Same ids as SEARCH_PIPELINE_STAGES in the frontend
+enum JobStage {
+  places
+  crawl
+  enrich
+  verify
+}
+
+enum ScoreMethod {
+  deterministic
+  hybrid
+}
+
+// One main lead per business per city. Null means "unknown".
+//
+// INTENTIONAL (current phase): dedupeKey is unique across ALL owners, so leads
+// form one shared workspace and userId stays null until auth sessions exist.
+// Before adding user-specific leads, change this to per-owner uniqueness (or a
+// per-user table over shared leads) and backfill existing rows.
+model Lead {
+  id     String  @id @default(cuid())
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  company       String
+  industry      String
+  location      String
+  website       String?
+  employeeRange String?
+  rating        Float?
+  reviewCount   Int?
+
+  contactName  String?
+  contactRole  String?
+  contactType  String?
+  email        String?
+  phone        String?
+  countryCode  String?
+  whatsappName String?
+
+  addressLine1 String?
+  addressLine2 String?
+  city         String?
+  province     String?
+  zip          String?
+  country      String?
+
+  tags       String[] @default([])
+  signals    String[] @default([])
+  sourceUrls String[] @default([])
+
+  status LeadStatus @default(new)
+
+  verificationStatus VerificationStatus @default(unverified)
+  emailStatusLabel   String             @default("Not checked")
+  mxValid            Boolean?
+  verificationDate   DateTime?
+
+  aiScore        Int          @default(0) // 0-100, CHECK constraint in migration SQL
+  aiSummary      String?
+  scoreBreakdown Json?
+  scoreMethod    ScoreMethod?
+  scoredAt       DateTime?
+
+  // Duplicate detection
+  dedupeKey         String  @unique
+  normalizedCompany String
+  normalizedCity    String?
+  normalizedDomain  String? // never a directory or shared-host domain
+  normalizedEmail   String?
+  normalizedPhone   String?
+
+  discoveredAt DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  searchJobs SearchJobLead[]
+
+  @@index([userId, aiScore])
+  @@index([normalizedDomain])
+  @@index([normalizedEmail])
+  @@index([normalizedPhone])
+  @@index([normalizedCompany, normalizedCity])
+}
+
+model SearchJob {
+  id     String  @id @default(cuid())
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  location     String
+  industry     String
+  status       JobStatus @default(queued)
+  currentStage JobStage?
+  progress     Int       @default(0) // 0-100, CHECK constraint in migration SQL
+  totalFound   Int       @default(0)
+  errorMessage String?
+
+  createdAt   DateTime  @default(now())
+  startedAt   DateTime?
+  completedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  leads SearchJobLead[]
+
+  @@index([userId, createdAt])
+}
+
+model SearchJobLead {
+  searchJobId String
+  leadId      String
+  isNew       Boolean // true if this search discovered the lead
+  searchJob   SearchJob @relation(fields: [searchJobId], references: [id], onDelete: Cascade)
+  lead        Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@id([searchJobId, leadId])
+  @@index([leadId])
 }

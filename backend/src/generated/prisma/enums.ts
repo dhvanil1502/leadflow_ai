@@ -9,7 +9,49 @@
 * 🟢 You can import this file directly.
 */
 
+export const VerificationStatus = {
+  unverified: 'unverified',
+  risky: 'risky',
+  verified: 'verified'
+} as const
+
+export type VerificationStatus = (typeof VerificationStatus)[keyof typeof VerificationStatus]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const LeadStatus = {
+  new: 'new',
+  saved: 'saved',
+  contacted: 'contacted',
+  archived: 'archived'
+} as const
+
+export type LeadStatus = (typeof LeadStatus)[keyof typeof LeadStatus]
+
+
+export const JobStatus = {
+  queued: 'queued',
+  running: 'running',
+  completed: 'completed',
+  failed: 'failed',
+  cancelled: 'cancelled'
+} as const
+
+export type JobStatus = (typeof JobStatus)[keyof typeof JobStatus]
+
+
+export const JobStage = {
+  places: 'places',
+  crawl: 'crawl',
+  enrich: 'enrich',
+  verify: 'verify'
+} as const
+
+export type JobStage = (typeof JobStage)[keyof typeof JobStage]
+
+
+export const ScoreMethod = {
+  deterministic: 'deterministic',
+  hybrid: 'hybrid'
+} as const
+
+export type ScoreMethod = (typeof ScoreMethod)[keyof typeof ScoreMethod]

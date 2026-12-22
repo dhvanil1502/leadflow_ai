@@ -22,3 +22,18 @@ export * from './enums.ts';
  * 
  */
 export type User = Prisma.UserModel
+/**
+ * Model Lead
+ * 
+ */
+export type Lead = Prisma.LeadModel
+/**
+ * Model SearchJob
+ * 
+ */
+export type SearchJob = Prisma.SearchJobModel
+/**
+ * Model SearchJobLead
+ * 
+ */
+export type SearchJobLead = Prisma.SearchJobLeadModel
