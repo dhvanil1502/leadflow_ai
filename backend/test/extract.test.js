@@ -58,6 +58,34 @@ describe("emails", () => {
     const text = "Info@a-one.co.in, info@a-one.co.in. sales.pune@a-one.co.in logo@2x.png @a-one";
     assert.deepEqual(extract(text).emails, ["info@a-one.co.in", "sales.pune@a-one.co.in"]);
   });
+
+  it("drops a label that is stuck to an email (real CargoLink example)", () => {
+    const text =
+      "- info@cargolink.in\n\nCustomer Support Executiveinfo@cargolink.in · +91 91300 69693";
+    assert.deepEqual(extract(text).emails, ["info@cargolink.in"]);
+  });
+
+  it("keeps real emails that end like another email", () => {
+    for (const text of [
+      "service@a.in puneservice@a.in",
+      "info@a.in sales-info@a.in",
+      "info@a.in Sales.info@a.in",
+      "INFO@A.IN SALESINFO@A.IN",
+      "info@a.in Salesinfo@b.in",
+    ]) {
+      assert.deepEqual(extract(text).emails, text.toLowerCase().split(" "), text);
+    }
+  });
+
+  it("reads an email next to a label or punctuation", () => {
+    for (const text of [
+      "Email: info@a.in", "Email:info@a.in", "E-mail - info@a.in.", "(info@a.in)", "<info@a.in>",
+      "[info@a.in]", "mailto:info@a.in?subject=Hi", "Sales/info@a.in, call us", "-info@a.in",
+      "...info@a.in", "_info@a.in_", "Info@a.in",
+    ]) {
+      assert.deepEqual(extract(text).emails, ["info@a.in"], text);
+    }
+  });
 });
 
 describe("phones", () => {

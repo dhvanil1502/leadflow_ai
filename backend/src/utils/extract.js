@@ -4,7 +4,8 @@
 
 // ── Patterns ───────────────────────────────────
 
-const EMAIL = /[a-z0-9._%+-]{1,64}@[a-z0-9.-]+\.[a-z]{2,}/gi;
+// An email starts with a letter or digit, so "-info@a.in" gives "info@a.in"
+const EMAIL = /[a-z0-9][a-z0-9._%+-]{0,63}@[a-z0-9.-]+\.[a-z]{2,}/gi;
 const IMAGE_FILE = /\.(png|jpe?g|gif|svg|webp)$/i; // "logo@2x.png" is not an email
 
 // The three ways Indian phone numbers are written
@@ -62,10 +63,21 @@ export function extractBusinessInfo({ url, title, text }) {
 // ── Emails and phones ──────────────────────────
 
 function findEmails(text) {
-  const emails = (text.match(EMAIL) ?? [])
-    .map((email) => email.toLowerCase())
-    .filter((email) => !IMAGE_FILE.test(email));
+  const found = text.match(EMAIL) ?? [];
+  const emails = found
+    .filter((email) => !IMAGE_FILE.test(email) && !hasLabelStuckToIt(email, found))
+    .map((email) => email.toLowerCase());
   return [...new Set(emails)]; // a Set keeps each value once
+}
+
+// Pages sometimes lose a space: "Support Executiveinfo@a.in". We only call it a
+// mistake if "info@a.in" is also on the page and the extra part is written like
+// a label ("Executive"). So "puneservice@a.in" is kept next to "service@a.in".
+function hasLabelStuckToIt(email, allEmails) {
+  return allEmails.some((other) => {
+    const extraPart = email.slice(0, -other.length);
+    return email.toLowerCase().endsWith(other.toLowerCase()) && /^[A-Z][a-z]+$/.test(extraPart);
+  });
 }
 
 function findPhones(text) {
