@@ -11,6 +11,7 @@ const SOCIAL_SITES = [
 const LIST_SITES = [
   "justdial.com", "indiamart.com", "tradeindia.com", "exportersindia.com", "sulekha.com",
   "goodfirms.co", "clutch.co", "yelp.com", "crunchbase.com", "zaubacorp.com",
+  "bizgrowthup.com", "udyojak.org", "nagdevistreet.com", "nears.me", "ibphub.com",
 ];
 const IGNORED_SITES = [
   "wikipedia.org", "quora.com", "reddit.com", "naukri.com", "indeed.com", "glassdoor.co.in",

@@ -39,6 +39,18 @@ describe("classifyPage", () => {
     assert.equal(classifyPage("https://en.wikipedia.org/wiki/Pune", "Pune"), "ignore");
   });
 
+  it("recognises the directories found in our own searches", () => {
+    for (const url of [
+      "https://www.bizgrowthup.com/listings/example-pune",
+      "https://directory.udyojak.org/business/example",
+      "https://nagdevistreet.com/company/example",
+      "https://org.nears.me/example",
+      "https://www.ibphub.com/companydesc/pune/example/1",
+    ]) {
+      assert.equal(classifyPage(url, "Example Logistics Pvt. Ltd."), "list", url);
+    }
+  });
+
   it("is not fooled by similar names", () => {
     assert.equal(classifyPage("https://fedex.com/", "FedEx"), "website"); // ends in "x.com"
     assert.equal(classifyPage("https://example.com/newsletter", "Example"), "website");
