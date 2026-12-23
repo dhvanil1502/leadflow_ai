@@ -2,20 +2,51 @@
 
 
 
+// import { useState } from "react";
+// import type { SyntheticEvent } from "react";
 import { useState } from "react";
-import type { SyntheticEvent } from "react";
+import { useRouter } from "next/navigation";
 export default function Home() {
+
+  const router = useRouter();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
-    e.preventDefault();
-    alert(`Email entered: ${email}`);
-    console.log("email :",email," password: ",password)
-    setEmail("")
-    setPassword("")
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  e.preventDefault();
+
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.error || "Login failed");
+      return;
+    }
+
+    alert("Login successful!");
+
+    router.push("/dashboard");
+
+  } catch (error) {
+    console.error("Login error:", error);
+    alert("Unable to connect to server");
   }
+}
 
 
 return ( 

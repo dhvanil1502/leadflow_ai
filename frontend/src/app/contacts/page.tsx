@@ -1,6 +1,7 @@
-// "use client";
 
-// import { useMemo, useState } from "react";
+
+// "use client";
+// import { useEffect, useMemo, useState } from "react";
 
 // type Contact = {
 //   id: number;
@@ -318,7 +319,7 @@
 //             <div className="mb-6 flex items-center justify-between">
 //               <div>
 //                 <h2 className="text-xl font-bold">
-//                   {editingId ? "Edit Contact" : "Add New Contact"}
+//                   {editingId !== null ? "Edit Contact" : "Add New Contact"}
 //                 </h2>
 //                 <p className="mt-1 text-sm text-gray-400">
 //                   Enter the contact's details below.
@@ -402,7 +403,7 @@
 //                   type="submit"
 //                   className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold hover:bg-blue-500"
 //                 >
-//                   {editingId ? "Save Changes" : "Add Contact"}
+//                   {editingId !== null ? "Save Changes" : "Add Contact"}
 //                 </button>
 //               </div>
 //             </form>
@@ -498,32 +499,13 @@
 //   );
 // }
 
-// // export default function ContactsPage() {
-// //   return (
-// //     // Your existing JSX
-// //   );
-// // }
-// function StatCard({
-//   title,
-//   value,
-// }: {
-//   title: string;
-//   value: number;
-// }) {
-//   return (
-//     <div className="rounded-xl border border-gray-800 bg-[#111722] p-5">
-//       <p className="text-sm text-gray-400">{title}</p>
-//       <p className="mt-3 text-3xl font-bold">{value}</p>
-//     </div>
-//   );
-// }
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Contact = {
-  id: number;
+  id: string;
   name: string;
   email: string;
   phone: string;
@@ -541,6 +523,8 @@ type Contact = {
   sourceUrl: string;
   verificationDate: string;
 };
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const emptyContact: Omit<Contact, "id"> = {
   name: "",
@@ -568,10 +552,50 @@ export default function ContactsPage() {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
-  const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const [selectedContact, setSelectedContact] =
+    useState<Contact | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyContact);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
+  // GET: Fetch contacts from backend
+  useEffect(() => {
+    async function fetchContacts() {
+      try {
+        const response = await fetch(`${API_URL}/api/contacts`);
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch contacts");
+        }
+
+        const data = await response.json();
+
+        if (data.success) {
+          const formattedContacts = data.contacts.map(
+            (contact: Contact) => ({
+              ...emptyContact,
+              ...contact,
+              verificationDate: contact.verificationDate
+                ? contact.verificationDate.slice(0, 10)
+                : "",
+            })
+          );
+
+          setContacts(formattedContacts);
+        }
+      } catch (error) {
+        console.error("Error fetching contacts:", error);
+        alert("Could not load contacts.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchContacts();
+  }, []);
+
+  // Search contacts
   const filteredContacts = useMemo(() => {
     const query = search.toLowerCase();
 
@@ -587,11 +611,16 @@ export default function ContactsPage() {
     );
   }, [contacts, search]);
 
+  // Update form fields
   function updateField(field: keyof typeof emptyContact, value: string) {
-    setForm((previous) => ({ ...previous, [field]: value }));
+    setForm((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
   }
 
-  function saveContact(e: React.FormEvent<HTMLFormElement>) {
+  // POST / PUT: Save contact
+  async function saveContact(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (!form.name.trim()) {
@@ -599,30 +628,69 @@ export default function ContactsPage() {
       return;
     }
 
-    if (editingId !== null) {
-      setContacts((previous) =>
-        previous.map((contact) =>
-          contact.id === editingId
-            ? { ...form, id: editingId }
-            : contact
-        )
-      );
-    } else {
-      setContacts((previous) => [
-        { ...form, id: Date.now() },
-        ...previous,
-      ]);
-    }
+    setSaving(true);
 
-    closeForm();
+    try {
+      const url = editingId
+        ? `${API_URL}/api/contacts/${editingId}`
+        : `${API_URL}/api/contacts`;
+
+      const method = editingId ? "PUT" : "POST";
+
+      const response = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(form),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to save contact");
+      }
+
+      const savedContact: Contact = {
+        ...emptyContact,
+        ...data.contact,
+        verificationDate: data.contact.verificationDate
+          ? data.contact.verificationDate.slice(0, 10)
+          : "",
+      };
+
+      if (editingId) {
+        setContacts((previous) =>
+          previous.map((contact) =>
+            contact.id === editingId ? savedContact : contact
+          )
+        );
+      } else {
+        setContacts((previous) => [savedContact, ...previous]);
+      }
+
+      closeForm();
+      alert(data.message);
+    } catch (error) {
+      console.error("Error saving contact:", error);
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Failed to save contact."
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
+  // Close form
   function closeForm() {
     setShowForm(false);
     setEditingId(null);
     setForm(emptyContact);
   }
 
+  // Edit contact
   function editContact(contact: Contact) {
     setForm({
       name: contact.name,
@@ -648,16 +716,36 @@ export default function ContactsPage() {
     setShowForm(true);
   }
 
-  function deleteContact(id: number) {
-    if (!confirm("Are you sure you want to delete this contact?")) return;
+  // DELETE: Delete contact
+  async function deleteContact(id: string) {
+    if (!confirm("Are you sure you want to delete this contact?")) {
+      return;
+    }
 
-    setContacts((previous) =>
-      previous.filter((contact) => contact.id !== id)
-    );
+    try {
+      const response = await fetch(`${API_URL}/api/contacts/${id}`, {
+        method: "DELETE",
+      });
 
-    setSelectedContact(null);
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to delete contact");
+      }
+
+      setContacts((previous) =>
+        previous.filter((contact) => contact.id !== id)
+      );
+
+      setSelectedContact(null);
+      alert("Contact deleted successfully.");
+    } catch (error) {
+      console.error("Error deleting contact:", error);
+      alert("Failed to delete contact.");
+    }
   }
 
+  // Form sections
   const sections = [
     {
       title: "Basic Information",
@@ -701,7 +789,9 @@ export default function ContactsPage() {
             <p className="mb-2 text-sm text-blue-400">
               LEADFLOW AI / CONTACTS
             </p>
+
             <h1 className="text-3xl font-bold">Contact Book</h1>
+
             <p className="mt-2 text-sm text-gray-400">
               Manage and organize all your business contacts in one place.
             </p>
@@ -718,13 +808,21 @@ export default function ContactsPage() {
         {/* Stats */}
         <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard title="Total Contacts" value={contacts.length} />
+
           <StatCard
             title="Companies"
-            value={new Set(contacts.map((c) => c.company).filter(Boolean)).size}
+            value={
+              new Set(
+                contacts.map((c) => c.company).filter(Boolean)
+              ).size
+            }
           />
+
           <StatCard
             title="Verified Contacts"
-            value={contacts.filter((c) => c.verificationDate).length}
+            value={
+              contacts.filter((c) => c.verificationDate).length
+            }
           />
         </div>
 
@@ -742,15 +840,22 @@ export default function ContactsPage() {
         <div className="overflow-hidden rounded-xl border border-gray-800 bg-[#111722]">
           <div className="border-b border-gray-800 px-5 py-4">
             <h2 className="font-semibold">All Contacts</h2>
+
             <p className="mt-1 text-xs text-gray-400">
               {filteredContacts.length} contacts found
             </p>
           </div>
 
-          {filteredContacts.length === 0 ? (
+          {loading ? (
+            <div className="px-5 py-20 text-center text-gray-400">
+              Loading contacts...
+            </div>
+          ) : filteredContacts.length === 0 ? (
             <div className="px-5 py-20 text-center">
               <div className="mb-3 text-4xl">👥</div>
+
               <h3 className="font-semibold">No contacts found</h3>
+
               <p className="mt-2 text-sm text-gray-400">
                 Add your first contact to get started.
               </p>
@@ -784,6 +889,7 @@ export default function ContactsPage() {
                           <p className="font-medium hover:text-blue-400">
                             {contact.name}
                           </p>
+
                           <p className="mt-1 text-xs text-gray-400">
                             {contact.email}
                           </p>
@@ -793,15 +899,19 @@ export default function ContactsPage() {
                       <td className="px-5 py-4 text-gray-300">
                         {contact.company || "—"}
                       </td>
+
                       <td className="px-5 py-4 text-gray-300">
                         {contact.designation || "—"}
                       </td>
+
                       <td className="px-5 py-4 text-gray-300">
                         {contact.industry || "—"}
                       </td>
+
                       <td className="px-5 py-4 text-gray-300">
                         {contact.phone || "—"}
                       </td>
+
                       <td className="px-5 py-4">
                         {contact.verificationDate ? (
                           <span className="rounded-full bg-green-500/10 px-3 py-1 text-xs text-green-400">
@@ -840,8 +950,9 @@ export default function ContactsPage() {
                 <h2 className="text-xl font-bold">
                   {editingId !== null ? "Edit Contact" : "Add New Contact"}
                 </h2>
+
                 <p className="mt-1 text-sm text-gray-400">
-                  Enter the contact's details below.
+                  Enter the contact&apos;s details below.
                 </p>
               </div>
 
@@ -866,6 +977,7 @@ export default function ContactsPage() {
                         <label key={field} className="space-y-2">
                           <span className="text-xs text-gray-300">
                             {label}
+
                             {required && (
                               <span className="text-red-400"> *</span>
                             )}
@@ -899,6 +1011,7 @@ export default function ContactsPage() {
                   <h3 className="mb-4 border-b border-gray-800 pb-2 text-sm font-semibold text-blue-400">
                     Notes
                   </h3>
+
                   <textarea
                     value={form.notes}
                     onChange={(e) => updateField("notes", e.target.value)}
@@ -920,9 +1033,14 @@ export default function ContactsPage() {
 
                 <button
                   type="submit"
-                  className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold hover:bg-blue-500"
+                  disabled={saving}
+                  className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold hover:bg-blue-500 disabled:opacity-50"
                 >
-                  {editingId !== null ? "Save Changes" : "Add Contact"}
+                  {saving
+                    ? "Saving..."
+                    : editingId !== null
+                      ? "Save Changes"
+                      : "Add Contact"}
                 </button>
               </div>
             </form>
@@ -939,6 +1057,7 @@ export default function ContactsPage() {
                 <h2 className="text-xl font-bold">
                   {selectedContact.name}
                 </h2>
+
                 <p className="mt-1 text-sm text-gray-400">
                   {selectedContact.designation}
                   {selectedContact.company
@@ -956,29 +1075,32 @@ export default function ContactsPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {(Object.keys(emptyContact) as Array<keyof typeof emptyContact>).map(
-                (key) => {
-                  const value = selectedContact[key];
+              {(
+                Object.keys(emptyContact) as Array<
+                  keyof typeof emptyContact
+                >
+              ).map((key) => {
+                const value = selectedContact[key];
 
-                  if (!value) return null;
+                if (!value) return null;
 
-                  const label = key
-                    .replace(/([A-Z])/g, " $1")
-                    .replace(/^./, (s) => s.toUpperCase());
+                const label = key
+                  .replace(/([A-Z])/g, " $1")
+                  .replace(/^./, (s) => s.toUpperCase());
 
-                  return (
-                    <div
-                      key={key}
-                      className="rounded-lg border border-gray-800 bg-[#151d2a] p-3"
-                    >
-                      <p className="mb-1 text-xs text-gray-500">{label}</p>
-                      <p className="break-words text-sm text-gray-200">
-                        {value}
-                      </p>
-                    </div>
-                  );
-                }
-              )}
+                return (
+                  <div
+                    key={key}
+                    className="rounded-lg border border-gray-800 bg-[#151d2a] p-3"
+                  >
+                    <p className="mb-1 text-xs text-gray-500">{label}</p>
+
+                    <p className="break-words text-sm text-gray-200">
+                      {value}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
 
             <div className="mt-6 flex flex-wrap justify-end gap-3">
@@ -1013,6 +1135,7 @@ function StatCard({
   return (
     <div className="rounded-xl border border-gray-800 bg-[#111722] p-5">
       <p className="text-sm text-gray-400">{title}</p>
+
       <p className="mt-3 text-3xl font-bold">{value}</p>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { SyntheticEvent } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 export default function RegisterPage() {
@@ -12,6 +13,9 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
 
   async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
+
+    const router = useRouter();
+
     e.preventDefault();
     setError("");
 
@@ -40,6 +44,7 @@ export default function RegisterPage() {
       }
 
       alert(`Account created successfully for ${data.user.name}!`);
+      router.push("/dashboard");
     } catch (error) {
       setError("Unable to connect to the server. Please try again.");
     }
