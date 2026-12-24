@@ -9,6 +9,7 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/User.ts'
+export type * from './models/Contact.ts'
 export type * from './models/Lead.ts'
 export type * from './models/SearchJob.ts'
 export type * from './models/SearchJobLead.ts'

@@ -3,6 +3,24 @@
 
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
+// generator client {
+//   provider = "prisma-client"
+//   output   = "../src/generated/prisma"
+// }
+
+// datasource db {
+//   provider = "postgresql"
+// }
+
+// model User {
+// id           String   @id @default(cuid())
+// name         String
+// email        String   @unique
+// passwordHash String
+// createdAt    DateTime @default(now())
+// updatedAt    DateTime @updatedAt
+// }
+
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -13,14 +31,45 @@ datasource db {
 }
 
 model User {
-id           String   @id @default(cuid())
-name         String
-email        String   @unique
-passwordHash String
-createdAt    DateTime @default(now())
-updatedAt    DateTime @updatedAt
-leads        Lead[]
-searchJobs   SearchJob[]
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  contacts     Contact[]
+  leads        Lead[]
+  searchJobs   SearchJob[]
+}
+
+model Contact {
+  id               String    @id @default(cuid())
+
+  name             String
+  email            String?
+  phone            String?
+  countryCode      String?
+  company          String?
+  designation      String?
+  industry         String?
+  notes            String?
+
+  address          String?
+  city             String?
+  province         String?
+  zip              String?
+  country          String?
+
+  whatsappName     String?
+  sourceUrl        String?
+  verificationDate DateTime?
+
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // ── Lead Engine ────────────────────────────────
