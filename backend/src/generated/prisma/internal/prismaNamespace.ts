@@ -398,7 +398,10 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   User: 'User',
-  Contact: 'Contact'
+  Contact: 'Contact',
+  Lead: 'Lead',
+  SearchJob: 'SearchJob',
+  SearchJobLead: 'SearchJobLead'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -414,7 +417,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "contact"
+    modelProps: "user" | "contact" | "lead" | "searchJob" | "searchJobLead"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -566,6 +569,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Lead: {
+      payload: Prisma.$LeadPayload<ExtArgs>
+      fields: Prisma.LeadFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LeadFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LeadFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>
+        }
+        findFirst: {
+          args: Prisma.LeadFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LeadFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>
+        }
+        findMany: {
+          args: Prisma.LeadFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>[]
+        }
+        create: {
+          args: Prisma.LeadCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>
+        }
+        createMany: {
+          args: Prisma.LeadCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LeadCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>[]
+        }
+        delete: {
+          args: Prisma.LeadDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>
+        }
+        update: {
+          args: Prisma.LeadUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>
+        }
+        deleteMany: {
+          args: Prisma.LeadDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LeadUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LeadUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>[]
+        }
+        upsert: {
+          args: Prisma.LeadUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadPayload>
+        }
+        aggregate: {
+          args: Prisma.LeadAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLead>
+        }
+        groupBy: {
+          args: Prisma.LeadGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LeadGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LeadCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LeadCountAggregateOutputType> | number
+        }
+      }
+    }
+    SearchJob: {
+      payload: Prisma.$SearchJobPayload<ExtArgs>
+      fields: Prisma.SearchJobFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SearchJobFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SearchJobFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobPayload>
+        }
+        findFirst: {
+          args: Prisma.SearchJobFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SearchJobFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobPayload>
+        }
+        findMany: {
+          args: Prisma.SearchJobFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobPayload>[]
+        }
+        create: {
+          args: Prisma.SearchJobCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobPayload>
+        }
+        createMany: {
+          args: Prisma.SearchJobCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SearchJobCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobPayload>[]
+        }
+        delete: {
+          args: Prisma.SearchJobDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobPayload>
+        }
+        update: {
+          args: Prisma.SearchJobUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobPayload>
+        }
+        deleteMany: {
+          args: Prisma.SearchJobDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SearchJobUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SearchJobUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobPayload>[]
+        }
+        upsert: {
+          args: Prisma.SearchJobUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobPayload>
+        }
+        aggregate: {
+          args: Prisma.SearchJobAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSearchJob>
+        }
+        groupBy: {
+          args: Prisma.SearchJobGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SearchJobGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SearchJobCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SearchJobCountAggregateOutputType> | number
+        }
+      }
+    }
+    SearchJobLead: {
+      payload: Prisma.$SearchJobLeadPayload<ExtArgs>
+      fields: Prisma.SearchJobLeadFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SearchJobLeadFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobLeadPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SearchJobLeadFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobLeadPayload>
+        }
+        findFirst: {
+          args: Prisma.SearchJobLeadFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobLeadPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SearchJobLeadFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobLeadPayload>
+        }
+        findMany: {
+          args: Prisma.SearchJobLeadFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobLeadPayload>[]
+        }
+        create: {
+          args: Prisma.SearchJobLeadCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobLeadPayload>
+        }
+        createMany: {
+          args: Prisma.SearchJobLeadCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SearchJobLeadCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobLeadPayload>[]
+        }
+        delete: {
+          args: Prisma.SearchJobLeadDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobLeadPayload>
+        }
+        update: {
+          args: Prisma.SearchJobLeadUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobLeadPayload>
+        }
+        deleteMany: {
+          args: Prisma.SearchJobLeadDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SearchJobLeadUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SearchJobLeadUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobLeadPayload>[]
+        }
+        upsert: {
+          args: Prisma.SearchJobLeadUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SearchJobLeadPayload>
+        }
+        aggregate: {
+          args: Prisma.SearchJobLeadAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSearchJobLead>
+        }
+        groupBy: {
+          args: Prisma.SearchJobLeadGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SearchJobLeadGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SearchJobLeadCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SearchJobLeadCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -643,12 +868,97 @@ export const ContactScalarFieldEnum = {
 export type ContactScalarFieldEnum = (typeof ContactScalarFieldEnum)[keyof typeof ContactScalarFieldEnum]
 
 
+export const LeadScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  company: 'company',
+  industry: 'industry',
+  location: 'location',
+  website: 'website',
+  employeeRange: 'employeeRange',
+  rating: 'rating',
+  reviewCount: 'reviewCount',
+  contactName: 'contactName',
+  contactRole: 'contactRole',
+  contactType: 'contactType',
+  email: 'email',
+  phone: 'phone',
+  countryCode: 'countryCode',
+  whatsappName: 'whatsappName',
+  addressLine1: 'addressLine1',
+  addressLine2: 'addressLine2',
+  city: 'city',
+  province: 'province',
+  zip: 'zip',
+  country: 'country',
+  tags: 'tags',
+  signals: 'signals',
+  sourceUrls: 'sourceUrls',
+  status: 'status',
+  verificationStatus: 'verificationStatus',
+  emailStatusLabel: 'emailStatusLabel',
+  mxValid: 'mxValid',
+  verificationDate: 'verificationDate',
+  aiScore: 'aiScore',
+  aiSummary: 'aiSummary',
+  scoreBreakdown: 'scoreBreakdown',
+  scoreMethod: 'scoreMethod',
+  scoredAt: 'scoredAt',
+  dedupeKey: 'dedupeKey',
+  normalizedCompany: 'normalizedCompany',
+  normalizedCity: 'normalizedCity',
+  normalizedDomain: 'normalizedDomain',
+  normalizedEmail: 'normalizedEmail',
+  normalizedPhone: 'normalizedPhone',
+  discoveredAt: 'discoveredAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeadScalarFieldEnum = (typeof LeadScalarFieldEnum)[keyof typeof LeadScalarFieldEnum]
+
+
+export const SearchJobScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  location: 'location',
+  industry: 'industry',
+  status: 'status',
+  currentStage: 'currentStage',
+  progress: 'progress',
+  totalFound: 'totalFound',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SearchJobScalarFieldEnum = (typeof SearchJobScalarFieldEnum)[keyof typeof SearchJobScalarFieldEnum]
+
+
+export const SearchJobLeadScalarFieldEnum = {
+  searchJobId: 'searchJobId',
+  leadId: 'leadId',
+  isNew: 'isNew'
+} as const
+
+export type SearchJobLeadScalarFieldEnum = (typeof SearchJobLeadScalarFieldEnum)[keyof typeof SearchJobLeadScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -665,6 +975,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -702,6 +1021,20 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Float[]'
+ */
+export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
  * Reference to a field of type 'Int'
  */
 export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -712,6 +1045,97 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'Int[]'
  */
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'LeadStatus'
+ */
+export type EnumLeadStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeadStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'LeadStatus[]'
+ */
+export type ListEnumLeadStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeadStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'VerificationStatus'
+ */
+export type EnumVerificationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'VerificationStatus[]'
+ */
+export type ListEnumVerificationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
+ * Reference to a field of type 'ScoreMethod'
+ */
+export type EnumScoreMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScoreMethod'>
+    
+
+
+/**
+ * Reference to a field of type 'ScoreMethod[]'
+ */
+export type ListEnumScoreMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScoreMethod[]'>
+    
+
+
+/**
+ * Reference to a field of type 'JobStatus'
+ */
+export type EnumJobStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JobStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'JobStatus[]'
+ */
+export type ListEnumJobStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JobStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'JobStage'
+ */
+export type EnumJobStageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JobStage'>
+    
+
+
+/**
+ * Reference to a field of type 'JobStage[]'
+ */
+export type ListEnumJobStageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JobStage[]'>
     
 
 /**
@@ -867,6 +1291,9 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   contact?: Prisma.ContactOmit
+  lead?: Prisma.LeadOmit
+  searchJob?: Prisma.SearchJobOmit
+  searchJobLead?: Prisma.SearchJobLeadOmit
 }
 
 /* Types for Logging */

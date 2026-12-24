@@ -52,7 +52,10 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   User: 'User',
-  Contact: 'Contact'
+  Contact: 'Contact',
+  Lead: 'Lead',
+  SearchJob: 'SearchJob',
+  SearchJobLead: 'SearchJobLead'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -109,12 +112,97 @@ export const ContactScalarFieldEnum = {
 export type ContactScalarFieldEnum = (typeof ContactScalarFieldEnum)[keyof typeof ContactScalarFieldEnum]
 
 
+export const LeadScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  company: 'company',
+  industry: 'industry',
+  location: 'location',
+  website: 'website',
+  employeeRange: 'employeeRange',
+  rating: 'rating',
+  reviewCount: 'reviewCount',
+  contactName: 'contactName',
+  contactRole: 'contactRole',
+  contactType: 'contactType',
+  email: 'email',
+  phone: 'phone',
+  countryCode: 'countryCode',
+  whatsappName: 'whatsappName',
+  addressLine1: 'addressLine1',
+  addressLine2: 'addressLine2',
+  city: 'city',
+  province: 'province',
+  zip: 'zip',
+  country: 'country',
+  tags: 'tags',
+  signals: 'signals',
+  sourceUrls: 'sourceUrls',
+  status: 'status',
+  verificationStatus: 'verificationStatus',
+  emailStatusLabel: 'emailStatusLabel',
+  mxValid: 'mxValid',
+  verificationDate: 'verificationDate',
+  aiScore: 'aiScore',
+  aiSummary: 'aiSummary',
+  scoreBreakdown: 'scoreBreakdown',
+  scoreMethod: 'scoreMethod',
+  scoredAt: 'scoredAt',
+  dedupeKey: 'dedupeKey',
+  normalizedCompany: 'normalizedCompany',
+  normalizedCity: 'normalizedCity',
+  normalizedDomain: 'normalizedDomain',
+  normalizedEmail: 'normalizedEmail',
+  normalizedPhone: 'normalizedPhone',
+  discoveredAt: 'discoveredAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeadScalarFieldEnum = (typeof LeadScalarFieldEnum)[keyof typeof LeadScalarFieldEnum]
+
+
+export const SearchJobScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  location: 'location',
+  industry: 'industry',
+  status: 'status',
+  currentStage: 'currentStage',
+  progress: 'progress',
+  totalFound: 'totalFound',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SearchJobScalarFieldEnum = (typeof SearchJobScalarFieldEnum)[keyof typeof SearchJobScalarFieldEnum]
+
+
+export const SearchJobLeadScalarFieldEnum = {
+  searchJobId: 'searchJobId',
+  leadId: 'leadId',
+  isNew: 'isNew'
+} as const
+
+export type SearchJobLeadScalarFieldEnum = (typeof SearchJobLeadScalarFieldEnum)[keyof typeof SearchJobLeadScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -131,4 +219,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
